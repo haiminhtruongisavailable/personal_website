@@ -1,0 +1,51 @@
+---
+import type { Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+  /** Link title to detail page */
+  linkTitle?: boolean;
+}
+
+const { project, linkTitle = true } = Astro.props;
+const href = `/projects/${project.slug}`;
+---
+
+<article class="project-card">
+  <div class="title-row">
+    <h3>
+      {
+        linkTitle ? (
+          <a href={href}>{project.title}</a>
+        ) : (
+          project.title
+        )
+      }
+    </h3>
+    <span class="meta">{project.year}</span>
+  </div>
+  <p class="summary">{project.summary}</p>
+  {
+    project.tags.length > 0 && (
+      <ul class="chips">
+        {project.tags.map((t) => (
+          <li class="chip">{t}</li>
+        ))}
+      </ul>
+    )
+  }
+  {
+    project.links.length > 0 && (
+      <div class="link-row">
+        {project.links.map((l) => (
+          <a href={l.href} target="_blank" rel="noopener noreferrer">
+            {l.label} ↗
+          </a>
+        ))}
+        {linkTitle && (
+          <a href={href}>Details</a>
+        )}
+      </div>
+    )
+  }
+</article>

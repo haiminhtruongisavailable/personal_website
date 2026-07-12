@@ -1,0 +1,55 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { site } from "../data/site";
+
+const rows: { label: string; href?: string; text: string }[] = [];
+
+if (site.email) {
+  rows.push({ label: "Email", href: `mailto:${site.email}`, text: site.email });
+}
+if (site.pronouns) {
+  rows.push({ label: "Pronouns", text: site.pronouns });
+}
+if (site.location) {
+  rows.push({ label: "Location", text: site.location });
+}
+if (site.links.github) {
+  rows.push({ label: "GitHub", href: site.links.github, text: site.links.github.replace(/^https?:\/\//, "") });
+}
+if (site.links.linkedin) {
+  rows.push({ label: "LinkedIn", href: site.links.linkedin, text: "Profile" });
+}
+if (site.links.scholar) {
+  rows.push({ label: "Scholar", href: site.links.scholar, text: "Google Scholar" });
+}
+if (site.links.twitter) {
+  rows.push({ label: "X / Twitter", href: site.links.twitter, text: site.links.twitter.replace(/^https?:\/\//, "") });
+}
+if (site.links.cv) {
+  rows.push({ label: "CV", href: site.links.cv, text: "PDF / resume" });
+}
+---
+
+<Layout title="Contact" description={`How to reach ${site.name}.`}>
+  <header>
+    <h1>Contact</h1>
+    <p class="muted">Best way to reach me is email. Other profiles below.</p>
+  </header>
+
+  <ul class="contact-list">
+    {
+      rows.map((r) => (
+        <li>
+          <span class="label">{r.label}</span>
+          {r.href ? (
+            <a href={r.href} target={r.href.startsWith("http") ? "_blank" : undefined} rel={r.href.startsWith("http") ? "noopener noreferrer" : undefined}>
+              {r.text}
+            </a>
+          ) : (
+            <span>{r.text}</span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</Layout>

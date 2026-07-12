@@ -1,0 +1,24 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PublicationItem from "../components/PublicationItem.astro";
+import { publications } from "../data/publications";
+
+const sorted = [...publications].sort((a, b) => b.year.localeCompare(a.year));
+---
+
+<Layout
+  title="Publications"
+  description="Published papers and conference proceedings."
+>
+  <header>
+    <h1>Publications</h1>
+    <p class="muted">
+      Selected papers. Links open on IEEE Xplore (or other venues). Add more in{" "}
+      <code>src/data/publications.ts</code>.
+    </p>
+  </header>
+
+  <div class="pub-list">
+    {sorted.map((pub) => <PublicationItem pub={pub} />)}
+  </div>
+</Layout>

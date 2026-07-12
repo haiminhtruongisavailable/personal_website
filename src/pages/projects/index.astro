@@ -1,0 +1,30 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { projects } from "../../data/projects";
+
+const sorted = [...projects].sort((a, b) => b.year.localeCompare(a.year));
+---
+
+<Layout
+  title="Projects"
+  description="Projects, demos, and selected work with links to repos and write-ups."
+>
+  <header>
+    <h1>Projects</h1>
+    <p class="muted">
+      Selected work with links. Edit the list in{" "}
+      <code>src/data/projects.ts</code>.
+    </p>
+  </header>
+
+  <ul class="project-list">
+    {
+      sorted.map((p) => (
+        <li>
+          <ProjectCard project={p} />
+        </li>
+      ))
+    }
+  </ul>
+</Layout>

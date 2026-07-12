@@ -1,0 +1,62 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { projects, type Project } from "../../data/projects";
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const paragraphs = project.description
+  .trim()
+  .split(/\n\n+/)
+  .map((p) => p.trim());
+---
+
+<Layout title={project.title} description={project.summary}>
+  <p class="meta">
+    <a href="/projects">← Projects</a>
+    <span aria-hidden="true"> · </span>
+    <span>{project.year}</span>
+  </p>
+
+  <header>
+    <h1>{project.title}</h1>
+  </header>
+
+  {
+    project.tags.length > 0 && (
+      <ul class="chips">
+        {project.tags.map((t) => (
+          <li class="chip">{t}</li>
+        ))}
+      </ul>
+    )
+  }
+
+  <div class="prose">
+    {paragraphs.map((p) => <p>{p}</p>)}
+  </div>
+
+  {
+    project.links.length > 0 && (
+      <>
+        <h2>Links</h2>
+        <div class="link-row">
+          {project.links.map((l) => (
+            <a href={l.href} target="_blank" rel="noopener noreferrer">
+              {l.label} ↗
+            </a>
+          ))}
+        </div>
+      </>
+    )
+  }
+</Layout>

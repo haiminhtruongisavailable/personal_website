@@ -1,0 +1,80 @@
+---
+import type { Publication } from "../data/publications";
+
+interface Props {
+  pub: Publication;
+}
+
+const { pub } = Astro.props;
+---
+
+<article class="pub-item">
+  <p class="pub-title">
+    <a href={pub.href} target="_blank" rel="noopener noreferrer">
+      <strong>{pub.title}</strong>
+    </a>
+  </p>
+  <p class="pub-authors muted">{pub.authors}</p>
+  <p class="pub-meta meta">
+    {pub.venue}
+    <span aria-hidden="true"> · </span>
+    {pub.year}
+    {
+      pub.note && (
+        <>
+          <span aria-hidden="true"> · </span>
+          <strong>{pub.note}</strong>
+        </>
+      )
+    }
+    {" "}
+    <a
+      class="pub-ieee"
+      href={pub.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      >[IEEE Xplore]</a
+    >
+  </p>
+</article>
+
+<style>
+  .pub-item {
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pub-item:last-child {
+    border-bottom: none;
+  }
+
+  .pub-title {
+    margin: 0 0 0.25rem;
+    font-size: 1.02rem;
+    line-height: 1.45;
+  }
+
+  .pub-title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .pub-title a:hover {
+    color: var(--link);
+  }
+
+  .pub-authors {
+    margin: 0 0 0.2rem;
+    font-size: 0.95rem;
+  }
+
+  .pub-meta {
+    margin: 0;
+  }
+
+  .pub-ieee {
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+</style>

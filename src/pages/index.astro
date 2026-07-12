@@ -1,0 +1,99 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import PublicationItem from "../components/PublicationItem.astro";
+import { site } from "../data/site";
+import { featuredProjects } from "../data/projects";
+import { publications } from "../data/publications";
+
+const featured = featuredProjects();
+const recentPubs = [...publications].sort((a, b) =>
+  b.year.localeCompare(a.year),
+);
+
+const profileLinks = [
+  site.links.cv ? { label: "CV", href: site.links.cv } : null,
+  site.links.github ? { label: "GitHub", href: site.links.github } : null,
+  site.links.scholar ? { label: "Scholar", href: site.links.scholar } : null,
+  site.links.linkedin ? { label: "LinkedIn", href: site.links.linkedin } : null,
+  site.links.twitter ? { label: "X / Twitter", href: site.links.twitter } : null,
+].filter(Boolean) as { label: string; href: string }[];
+---
+
+<Layout>
+  <header>
+    <h1>About me</h1>
+  </header>
+
+  <div class="prose">
+    <p class="lead">
+      Hi — I'm <strong>{site.name}</strong>. I currently learn and research
+      at Faculty of Electrical and Electronic Engineering, Phenikaa University, 
+      Ha Noi, Viet Nam. 
+    </p>
+
+    <p>
+      I have the philosophy of curiosity and I always try to find out more 
+      about the digital world, computer.
+    </p>
+
+    <details class="expand">
+      <summary>Interested research: digital chip design, digital telecommunication, 
+      AI chip, AI agent for chip design, quantum computing. </summary>
+      <p>
+      I spend so many time for AI because I think that AI is the current and 
+      future revolution so we must need to rely on them to design and build. 
+      </p>
+    </details>
+
+    {
+      profileLinks.length > 0 && (
+        <p class="bracket-links">
+          {profileLinks.map((l) => (
+            <a href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel={l.href.startsWith("http") ? "noopener noreferrer" : undefined}>
+              {l.label}
+            </a>
+          ))}
+        </p>
+      )
+    }
+  </div>
+
+  <div class="section-head">
+    <h2>Publications</h2>
+    <a class="more-link" href="/publications">All publications →</a>
+  </div>
+
+  <div class="pub-list">
+    {recentPubs.map((pub) => <PublicationItem pub={pub} />)}
+  </div>
+
+  <div class="section-head">
+    <h2>Featured projects</h2>
+    <a class="more-link" href="/projects">All projects →</a>
+  </div>
+
+  <ul class="project-list">
+    {
+      featured.map((p) => (
+        <li>
+          <ProjectCard project={p} />
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Contact</h2>
+  <p class="muted">
+    Prefer a dedicated page? See <a href="/contact">contact</a>.
+    {
+      site.email && (
+        <>
+          {" "}
+          Or email{" "}
+          <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </>
+      )
+    }
+  </p>
+</Layout>
