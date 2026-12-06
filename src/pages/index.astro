@@ -54,6 +54,21 @@ const profileLinks = [
   </div>
 
   <div class="section-head">
+    <h2>{content.plan.heading}</h2>
+  </div>
+  <div class="prose plan">
+    <p>{content.plan.intro}</p>
+    {
+      content.plan.parts.map((part) => (
+        <>
+          <h3>{part.title}</h3>
+          <p>{part.body}</p>
+        </>
+      ))
+    }
+  </div>
+
+  <div class="section-head">
     <h2>Publications</h2>
     <a class="more-link" href="/publications">All publications →</a>
   </div>

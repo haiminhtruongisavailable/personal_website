@@ -186,6 +186,10 @@ h3 {
   margin: 0 0 0.35rem;
 }
 
+.plan h3 {
+  margin-top: 1.15rem;
+}
+
 p {
   margin: 0 0 1rem;
 }

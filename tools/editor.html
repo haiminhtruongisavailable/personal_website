@@ -132,6 +132,7 @@
   <div class="layout">
     <nav class="sections" aria-label="Sections">
       <button type="button" data-section="about">About</button>
+      <button type="button" data-section="plan">Plan</button>
       <button type="button" data-section="profile">Profile</button>
       <button type="button" data-section="projects">Projects</button>
       <button type="button" data-section="publications">Publications</button>
@@ -216,6 +217,52 @@
       add.textContent = "Add paragraph";
       add.addEventListener("click", () => {
         state.about.paragraphs.push("");
+        render();
+      });
+      panel.append(add);
+    }
+
+    function renderPlan() {
+      const plan = state.plan;
+      const intro = document.createElement("div");
+      intro.className = "card";
+      intro.append(field("Section name", plan.heading, (v) => { plan.heading = v; }));
+      intro.append(field("Opening line", plan.intro, (v) => { plan.intro = v; }, true));
+      panel.append(intro);
+      plan.parts.forEach((part, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.append(field("Part title", part.title, (v) => { part.title = v; }));
+        card.append(field("Paragraph", part.body, (v) => { part.body = v; }, true));
+        const row = document.createElement("div");
+        row.className = "row";
+        const up = document.createElement("button");
+        up.type = "button";
+        up.textContent = "Move up";
+        up.disabled = index === 0;
+        up.addEventListener("click", () => move(plan.parts, index, -1));
+        const down = document.createElement("button");
+        down.type = "button";
+        down.textContent = "Move down";
+        down.disabled = index === plan.parts.length - 1;
+        down.addEventListener("click", () => move(plan.parts, index, 1));
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "danger";
+        remove.textContent = "Remove part";
+        remove.addEventListener("click", () => {
+          plan.parts.splice(index, 1);
+          render();
+        });
+        row.append(up, down, remove);
+        card.append(row);
+        panel.append(card);
+      });
+      const add = document.createElement("button");
+      add.type = "button";
+      add.textContent = "Add part";
+      add.addEventListener("click", () => {
+        plan.parts.push({ title: "", body: "" });
         render();
       });
       panel.append(add);
@@ -430,6 +477,7 @@
         button.setAttribute("aria-current", button.dataset.section === section ? "true" : "false");
       });
       if (section === "about") renderAbout();
+      else if (section === "plan") renderPlan();
       else if (section === "profile") renderProfile();
       else if (section === "projects") renderProjects();
       else if (section === "publications") renderPublications();

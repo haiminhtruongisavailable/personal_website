@@ -92,6 +92,24 @@ function build(input) {
   if (paragraphs.length === 0) throw new Error("About needs at least one paragraph.");
   if (paragraphs.length > 12) throw new Error("About has too many paragraphs.");
 
+  const planIn = input.plan;
+  if (!planIn || !Array.isArray(planIn.parts)) {
+    throw new Error("Plan is missing.");
+  }
+  const planHeading = text(planIn.heading, "Plan heading", 80);
+  const planIntro = text(planIn.intro ?? "", "Plan introduction", 400);
+  if (!planHeading) throw new Error("Plan needs a heading.");
+  if (planIn.parts.length === 0 || planIn.parts.length > 6) {
+    throw new Error("Plan needs one to six parts.");
+  }
+  const planParts = [];
+  for (const part of planIn.parts) {
+    const partTitle = text(part?.title, "Plan part title", 80);
+    const body = text(part?.body, "Plan part", 2000);
+    if (!partTitle || !body) throw new Error("Each plan part needs a title and a paragraph.");
+    planParts.push({ title: partTitle, body });
+  }
+
   if (!Array.isArray(input.projects) || input.projects.length > 40) {
     throw new Error("Projects must be a list.");
   }
@@ -190,6 +208,7 @@ function build(input) {
     },
     pages,
     about: { paragraphs },
+    plan: { heading: planHeading, intro: planIntro, parts: planParts },
     projects,
     publications,
   };

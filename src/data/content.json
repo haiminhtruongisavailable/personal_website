@@ -24,9 +24,23 @@
   "about": {
     "paragraphs": [
       "Hi — I'm {name}. I currently learn and research at Faculty of Electrical and Electronic Engineering, Phenikaa University, Ha Noi, Viet Nam.",
-      "I have the philosophy of curiosity and I always try to find out more about the digital world and the natural world — computing, physics, and the principles that shape how things work around us.",
+      "I have the philosophy of curiosity and I always try to find out more about the computer and the natural world — computing, physics, and the principles that shape how things work around us.",
       "I spend so many time for AI because I think that AI is the current and future revolution so we must need to rely on them to design and build.",
       "Interested research: digital chip design, digital telecommunication, AI chip, AI agent for chip design, quantum error correction."
+    ]
+  },
+  "plan": {
+    "heading": "Plan",
+    "intro": "My plan has two parts.",
+    "parts": [
+      {
+        "title": "AI chip",
+        "body": "I focus on photonic integrated circuits. These chips use light to carry information. I choose them because light can be faster than transistor technology, without using more chip area or making more heat."
+      },
+      {
+        "title": "Cybersecurity",
+        "body": "I start with quantum error correction, so I can get used to quantum computing. I will use what I already know from digital chip design on an FPGA. Then I want an AI model that helps defend systems that use post-quantum encryption. That encryption is made to stay safe even if a quantum computer tries to break it."
+      }
     ]
   },
   "projects": [
