@@ -1,0 +1,79 @@
+{
+  "site": {
+    "name": "Hai Minh Truong",
+    "title": "Hai Minh Truong — personal site",
+    "description": "Personal website: research, projects, and contact. Hosted on Cloudflare Pages.",
+    "tagline": "Engineer · Researcher · Learner",
+    "email": "truonghaiminh7@gmail.com",
+    "location": "Ha Noi, Viet Nam",
+    "pronouns": "",
+    "links": {
+      "github": "https://github.com/haiminhtruongisavailable",
+      "linkedin": "",
+      "scholar": "",
+      "twitter": "https://x.com/THM2701",
+      "cv": ""
+    },
+    "footerNote": "Built with Astro · Deployed on Cloudflare Pages"
+  },
+  "pages": {
+    "projectsIntro": "Selected work with links.",
+    "publicationsIntro": "Selected papers. Links open on IEEE Xplore (or other venues).",
+    "contactIntro": "Best way to reach me is email. Other profiles below."
+  },
+  "about": {
+    "paragraphs": [
+      "Hi — I'm {name}. I currently learn and research at Faculty of Electrical and Electronic Engineering, Phenikaa University, Ha Noi, Viet Nam.",
+      "I have the philosophy of curiosity and I always try to find out more about the digital world and the natural world — computing, physics, and the principles that shape how things work around us.",
+      "I spend so many time for AI because I think that AI is the current and future revolution so we must need to rely on them to design and build.",
+      "Interested research: digital chip design, digital telecommunication, AI chip, AI agent for chip design, quantum error correction."
+    ]
+  },
+  "projects": [
+    {
+      "slug": "fpga-balance-car",
+      "title": "Self-balancing car on FPGA",
+      "summary": "Two-wheel balancer on a Terasic DE0-Nano: cascade PID, a complementary filter, and fixed-point motor duty.",
+      "description": "A two-wheel inverted pendulum controlled by a Terasic DE0-Nano (Cyclone IV E). The FPGA reads an MPU-6050 over I2C, estimates pitch with a complementary filter, and drives two geared motors through an L298N.\n\nThe controller is cascade PID in fixed point. The Cyclone IV has no floating-point hardware, and the motor command is a capped PWM duty, so the angle is kept as signed counts in 0.01° steps.\n\nPitch comes from atan2 of the accelerometer axes plus the gyro rate. A standing trim offset zeros the angle, and the outer loop commands wheel duty on each control tick.",
+      "tags": [
+        "FPGA",
+        "DE0-Nano",
+        "PID"
+      ],
+      "year": "2026",
+      "featured": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "href": "https://github.com/haiminhtruongisavailable/self_balance_car_fpga"
+        }
+      ]
+    }
+  ],
+  "publications": [
+    {
+      "id": "ieee-11765077",
+      "title": "Glitch-Free Clock Multiplexer with Active Decision Logic, Symmetric Failover and Safe Recovery for Multi-Clock SoC Systems",
+      "authors": "Hai Minh Truong, Phuong Vu Thi, Thuan Van Le",
+      "venue": "2026 International Conference on Sustainability, Innovation & Technology (ICSIT)",
+      "year": "2026",
+      "href": "https://ieeexplore.ieee.org/document/11765077"
+    },
+    {
+      "id": "ieee-11594403",
+      "title": "Outage-Aware Hash-Based Opportunistic Hybrid Beamforming for High-Mobility mmWave UAVs",
+      "authors": "Thuan Van Le, Hai Minh Truong, Trong Dai Hoang, Ngoc Thanh Nguyen",
+      "venue": "2026 IEEE 18th International Conference on Computational Intelligence and Communication Networks (CICN)",
+      "year": "2026",
+      "href": "https://ieeexplore.ieee.org/document/11594403"
+    },
+    {
+      "id": "ieee-11594390",
+      "title": "Reduced-Complexity Bitmask Dynamic Programming for Proportional-Fair Scheduling in mmWave MU-MIMO Systems",
+      "authors": "Nam Van Dinh, Hai Minh Truong, Ngoc Thanh Nguyen, Thuan Van Le",
+      "venue": "2026 IEEE 18th International Conference on Computational Intelligence and Communication Networks (CICN)",
+      "year": "2026",
+      "href": "https://ieeexplore.ieee.org/document/11594390"
+    }
+  ]
+}

@@ -15,3 +15,7 @@ npm-debug.log*
 # editor
 .vscode/*
 !.vscode/extensions.json
+
+# local verification CLI
+tools/.control-site-state.json
+tools/screenshots/

@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import PublicationItem from "../components/PublicationItem.astro";
 import { publications } from "../data/publications";
+import content from "../data/content.json";
 
 const sorted = [...publications].sort((a, b) => b.year.localeCompare(a.year));
 ---
@@ -12,10 +13,7 @@ const sorted = [...publications].sort((a, b) => b.year.localeCompare(a.year));
 >
   <header>
     <h1>Publications</h1>
-    <p class="muted">
-      Selected papers. Links open on IEEE Xplore (or other venues). Add more in{" "}
-      <code>src/data/publications.ts</code>.
-    </p>
+    <p class="muted">{content.pages.publicationsIntro}</p>
   </header>
 
   <div class="pub-list">

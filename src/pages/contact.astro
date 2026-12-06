@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { site } from "../data/site";
+import content from "../data/content.json";
 
 const rows: { label: string; href?: string; text: string }[] = [];
 
@@ -33,7 +34,7 @@ if (site.links.cv) {
 <Layout title="Contact" description={`How to reach ${site.name}.`}>
   <header>
     <h1>Contact</h1>
-    <p class="muted">Best way to reach me is email. Other profiles below.</p>
+    <p class="muted">{content.pages.contactIntro}</p>
   </header>
 
   <ul class="contact-list">

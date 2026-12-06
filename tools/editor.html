@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Edit site</title>
+  <style>
+    :root {
+      --bg: #faf9f7;
+      --card: #fff;
+      --text: #1a1a1a;
+      --muted: #5c5c5c;
+      --line: #e6e2db;
+      --link: #0b5fff;
+      --chip: #f0ebe3;
+      --danger: #8d2b2b;
+      --ok: #1d6b3a;
+      --sans: "Fira Sans", system-ui, sans-serif;
+      --serif: "Libre Baskerville", Georgia, serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121212;
+        --card: #1c1c1c;
+        --text: #f0ebe6;
+        --muted: #a8a29a;
+        --line: #2e2e2e;
+        --link: #7eb6ff;
+        --chip: #2a2a2a;
+        --danger: #ffb4b4;
+        --ok: #9ddeb4;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+    }
+    header.bar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1.25rem;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+    }
+    header.bar h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 400;
+    }
+    header.bar p { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.85rem; }
+    .actions { display: flex; gap: 0.5rem; align-items: center; }
+    button, .nav button {
+      font: inherit;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 0.4rem 0.7rem;
+      cursor: pointer;
+    }
+    button.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    button.danger { color: var(--danger); }
+    button:disabled { opacity: 0.5; cursor: default; }
+    .layout { display: grid; grid-template-columns: 11rem 1fr; min-height: calc(100vh - 4.5rem); }
+    nav.sections {
+      padding: 1rem 0.75rem;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    nav.sections button { text-align: left; }
+    nav.sections button[aria-current="true"] { background: var(--chip); }
+    main { padding: 1.25rem 1.5rem 5rem; max-width: 46rem; }
+    label { display: block; margin: 0.85rem 0 0; }
+    label .cap { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.25rem; }
+    input, textarea {
+      width: 100%;
+      font: inherit;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0.45rem 0.6rem;
+    }
+    textarea { min-height: 6.5rem; resize: vertical; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.9rem 1rem 1rem;
+      margin: 0 0 0.9rem;
+    }
+    .card h2 { margin: 0; font-size: 1rem; font-family: var(--serif); font-weight: 400; }
+    .row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.6rem; }
+    .check { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.7rem; color: var(--text); font-size: 0.95rem; }
+    .check input { width: auto; }
+    .hint { color: var(--muted); font-size: 0.85rem; margin: 0.3rem 0 0; }
+    #status { min-height: 1.2rem; font-size: 0.9rem; }
+    #status.ok { color: var(--ok); }
+    #status.err { color: var(--danger); }
+    .pair { display: grid; grid-template-columns: 8rem 1fr auto; gap: 0.4rem; align-items: end; margin-top: 0.45rem; }
+    .pair label { margin: 0; }
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; }
+      nav.sections { flex-direction: row; overflow: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .pair { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div>
+      <h1>Edit this website</h1>
+      <p>Saving stays on this computer. Push to GitHub when you want the public site to change.</p>
+    </div>
+    <div class="actions">
+      <span id="status" role="status"></span>
+      <button id="save" class="primary" type="button">Save</button>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="sections" aria-label="Sections">
+      <button type="button" data-section="about">About</button>
+      <button type="button" data-section="profile">Profile</button>
+      <button type="button" data-section="projects">Projects</button>
+      <button type="button" data-section="publications">Publications</button>
+      <button type="button" data-section="pages">Other pages</button>
+    </nav>
+    <main id="panel"></main>
+  </div>
+  <script type="module">
+    const panel = document.querySelector("#panel");
+    const status = document.querySelector("#status");
+    let state = null;
+    let section = "about";
+
+    function setStatus(text, kind) {
+      status.textContent = text;
+      status.className = kind || "";
+    }
+
+    function field(label, value, onInput, multiline) {
+      const lab = document.createElement("label");
+      const cap = document.createElement("span");
+      cap.className = "cap";
+      cap.textContent = label;
+      lab.append(cap);
+      const input = document.createElement(multiline ? "textarea" : "input");
+      input.value = value ?? "";
+      input.addEventListener("input", () => onInput(input.value));
+      lab.append(input);
+      return lab;
+    }
+
+    function move(list, index, delta) {
+      const next = index + delta;
+      if (next < 0 || next >= list.length) return;
+      const [item] = list.splice(index, 1);
+      list.splice(next, 0, item);
+      render();
+    }
+
+    function renderAbout() {
+      const h = document.createElement("h2");
+      h.textContent = "About";
+      h.style.fontFamily = "var(--serif)";
+      h.style.fontWeight = "400";
+      panel.append(h);
+      const hint = document.createElement("p");
+      hint.className = "hint";
+      hint.textContent = "The first paragraph is the opening line. Write {name} where your name should appear in bold.";
+      panel.append(hint);
+      state.about.paragraphs.forEach((paragraph, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.append(field(index === 0 ? "Opening paragraph" : "Paragraph " + (index + 1), paragraph, (value) => {
+          state.about.paragraphs[index] = value;
+        }, true));
+        const row = document.createElement("div");
+        row.className = "row";
+        const up = document.createElement("button");
+        up.type = "button";
+        up.textContent = "Move up";
+        up.disabled = index === 0;
+        up.addEventListener("click", () => move(state.about.paragraphs, index, -1));
+        const down = document.createElement("button");
+        down.type = "button";
+        down.textContent = "Move down";
+        down.disabled = index === state.about.paragraphs.length - 1;
+        down.addEventListener("click", () => move(state.about.paragraphs, index, 1));
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "danger";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+          state.about.paragraphs.splice(index, 1);
+          render();
+        });
+        row.append(up, down, remove);
+        card.append(row);
+        panel.append(card);
+      });
+      const add = document.createElement("button");
+      add.type = "button";
+      add.textContent = "Add paragraph";
+      add.addEventListener("click", () => {
+        state.about.paragraphs.push("");
+        render();
+      });
+      panel.append(add);
+    }
+
+    function renderProfile() {
+      const site = state.site;
+      const card = document.createElement("div");
+      card.className = "card";
+      const title = document.createElement("h2");
+      title.textContent = "Name and contact";
+      card.append(title);
+      card.append(field("Name", site.name, (v) => { site.name = v; }));
+      card.append(field("Line under your name", site.tagline, (v) => { site.tagline = v; }));
+      card.append(field("Email", site.email, (v) => { site.email = v; }));
+      card.append(field("Location", site.location, (v) => { site.location = v; }));
+      card.append(field("Pronouns (leave empty to hide)", site.pronouns, (v) => { site.pronouns = v; }));
+      card.append(field("Footer note", site.footerNote, (v) => { site.footerNote = v; }));
+      card.append(field("Browser title", site.title, (v) => { site.title = v; }));
+      card.append(field("Short description", site.description, (v) => { site.description = v; }, true));
+      panel.append(card);
+
+      const links = document.createElement("div");
+      links.className = "card";
+      const linkTitle = document.createElement("h2");
+      linkTitle.textContent = "Profile links";
+      links.append(linkTitle);
+      const hint = document.createElement("p");
+      hint.className = "hint";
+      hint.textContent = "Leave a box empty to hide that link. Addresses start with https://";
+      links.append(hint);
+      for (const [key, label] of [
+        ["github", "GitHub"],
+        ["twitter", "X / Twitter"],
+        ["linkedin", "LinkedIn"],
+        ["scholar", "Google Scholar"],
+        ["cv", "CV file address"],
+      ]) {
+        links.append(field(label, site.links[key], (v) => { site.links[key] = v; }));
+      }
+      panel.append(links);
+    }
+
+    function renderProjects() {
+      state.projects.forEach((project, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const title = document.createElement("h2");
+        title.textContent = project.title || "New project";
+        card.append(title);
+        card.append(field("Title", project.title, (v) => { project.title = v; title.textContent = v || "New project"; }));
+        card.append(field("Year", project.year, (v) => { project.year = v; }));
+        card.append(field("Short summary", project.summary, (v) => { project.summary = v; }, true));
+        card.append(field("Full description", project.description, (v) => { project.description = v; }, true));
+        card.append(field("Tags, separated by commas", project.tags.join(", "), (v) => {
+          project.tags = v.split(",").map((tag) => tag.trim()).filter(Boolean);
+        }));
+        card.append(field("Page address", project.slug, (v) => { project.slug = v; }));
+        const featured = document.createElement("label");
+        featured.className = "check";
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = Boolean(project.featured);
+        box.addEventListener("change", () => { project.featured = box.checked; });
+        featured.append(box, document.createTextNode("Show on the home page"));
+        card.append(featured);
+        const linkHint = document.createElement("p");
+        linkHint.className = "hint";
+        linkHint.textContent = "Links";
+        card.append(linkHint);
+        project.links.forEach((link, linkIndex) => {
+          const pair = document.createElement("div");
+          pair.className = "pair";
+          const labelInput = document.createElement("input");
+          labelInput.value = link.label;
+          labelInput.placeholder = "Label";
+          labelInput.addEventListener("input", () => { link.label = labelInput.value; });
+          const hrefInput = document.createElement("input");
+          hrefInput.value = link.href;
+          hrefInput.placeholder = "https://";
+          hrefInput.addEventListener("input", () => { link.href = hrefInput.value; });
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.textContent = "Remove link";
+          remove.addEventListener("click", () => {
+            project.links.splice(linkIndex, 1);
+            render();
+          });
+          pair.append(labelInput, hrefInput, remove);
+          card.append(pair);
+        });
+        const row = document.createElement("div");
+        row.className = "row";
+        const addLink = document.createElement("button");
+        addLink.type = "button";
+        addLink.textContent = "Add link";
+        addLink.addEventListener("click", () => {
+          project.links.push({ label: "", href: "" });
+          render();
+        });
+        const up = document.createElement("button");
+        up.type = "button";
+        up.textContent = "Move up";
+        up.disabled = index === 0;
+        up.addEventListener("click", () => move(state.projects, index, -1));
+        const down = document.createElement("button");
+        down.type = "button";
+        down.textContent = "Move down";
+        down.disabled = index === state.projects.length - 1;
+        down.addEventListener("click", () => move(state.projects, index, 1));
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "danger";
+        remove.textContent = "Remove project";
+        remove.addEventListener("click", () => {
+          state.projects.splice(index, 1);
+          render();
+        });
+        row.append(addLink, up, down, remove);
+        card.append(row);
+        panel.append(card);
+      });
+      const add = document.createElement("button");
+      add.type = "button";
+      add.textContent = "Add project";
+      add.addEventListener("click", () => {
+        state.projects.push({
+          slug: "",
+          title: "",
+          summary: "",
+          description: "",
+          tags: [],
+          year: String(new Date().getFullYear()),
+          featured: true,
+          links: [],
+        });
+        render();
+      });
+      panel.append(add);
+    }
+
+    function renderPublications() {
+      state.publications.forEach((pub, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const title = document.createElement("h2");
+        title.textContent = pub.title || "New paper";
+        card.append(title);
+        card.append(field("Title", pub.title, (v) => { pub.title = v; title.textContent = v || "New paper"; }));
+        card.append(field("Authors", pub.authors, (v) => { pub.authors = v; }));
+        card.append(field("Venue", pub.venue, (v) => { pub.venue = v; }, true));
+        card.append(field("Year", pub.year, (v) => { pub.year = v; }));
+        card.append(field("Link", pub.href, (v) => { pub.href = v; }));
+        card.append(field("Note (optional)", pub.note || "", (v) => { pub.note = v; }));
+        const row = document.createElement("div");
+        row.className = "row";
+        const up = document.createElement("button");
+        up.type = "button";
+        up.textContent = "Move up";
+        up.disabled = index === 0;
+        up.addEventListener("click", () => move(state.publications, index, -1));
+        const down = document.createElement("button");
+        down.type = "button";
+        down.textContent = "Move down";
+        down.disabled = index === state.publications.length - 1;
+        down.addEventListener("click", () => move(state.publications, index, 1));
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "danger";
+        remove.textContent = "Remove paper";
+        remove.addEventListener("click", () => {
+          state.publications.splice(index, 1);
+          render();
+        });
+        row.append(up, down, remove);
+        card.append(row);
+        panel.append(card);
+      });
+      const add = document.createElement("button");
+      add.type = "button";
+      add.textContent = "Add paper";
+      add.addEventListener("click", () => {
+        state.publications.push({
+          id: "",
+          title: "",
+          authors: "",
+          venue: "",
+          year: String(new Date().getFullYear()),
+          href: "",
+          note: "",
+        });
+        render();
+      });
+      panel.append(add);
+    }
+
+    function renderPages() {
+      const card = document.createElement("div");
+      card.className = "card";
+      const title = document.createElement("h2");
+      title.textContent = "Sentences at the top of other pages";
+      card.append(title);
+      card.append(field("Projects page", state.pages.projectsIntro, (v) => { state.pages.projectsIntro = v; }, true));
+      card.append(field("Publications page", state.pages.publicationsIntro, (v) => { state.pages.publicationsIntro = v; }, true));
+      card.append(field("Contact page", state.pages.contactIntro, (v) => { state.pages.contactIntro = v; }, true));
+      panel.append(card);
+    }
+
+    function render() {
+      panel.replaceChildren();
+      document.querySelectorAll("nav.sections button").forEach((button) => {
+        button.setAttribute("aria-current", button.dataset.section === section ? "true" : "false");
+      });
+      if (section === "about") renderAbout();
+      else if (section === "profile") renderProfile();
+      else if (section === "projects") renderProjects();
+      else if (section === "publications") renderPublications();
+      else renderPages();
+    }
+
+    document.querySelectorAll("nav.sections button").forEach((button) => {
+      button.addEventListener("click", () => {
+        section = button.dataset.section;
+        render();
+      });
+    });
+
+    document.querySelector("#save").addEventListener("click", async () => {
+      setStatus("Saving…", "");
+      const response = await fetch("/api/content", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(state),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setStatus(body.error || "Save failed.", "err");
+        return;
+      }
+      state = body.content;
+      setStatus("Saved. The public site updates after you push.", "ok");
+      render();
+    });
+
+    const loaded = await fetch("/api/content");
+    state = await loaded.json();
+    render();
+  </script>
+</body>
+</html>

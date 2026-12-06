@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import PublicationItem from "../components/PublicationItem.astro";
 import { site } from "../data/site";
+import content from "../data/content.json";
 import { featuredProjects } from "../data/projects";
 import { publications } from "../data/publications";
 
@@ -26,26 +27,18 @@ const profileLinks = [
   </header>
 
   <div class="prose">
-    <p class="lead">
-      Hi — I'm <strong>{site.name}</strong>. I currently learn and research
-      at Faculty of Electrical and Electronic Engineering, Phenikaa University, 
-      Ha Noi, Viet Nam. 
-    </p>
-
-    <p>
-      I have the philosophy of curiosity and I always try to find out more
-      about the digital world and the natural world — computing, physics, and the
-      principles that shape how things work around us.
-    </p>
-
-    <details class="expand">
-      <summary>Interested research: digital chip design, digital telecommunication, 
-      AI chip, AI agent for chip design, quantum computing. </summary>
-      <p>
-      I spend so many time for AI because I think that AI is the current and 
-      future revolution so we must need to rely on them to design and build. 
-      </p>
-    </details>
+    {
+      content.about.paragraphs.map((paragraph, index) => (
+        <p class={index === 0 ? "lead" : undefined}>
+          {paragraph.split("{name}").map((part, partIndex) => (
+            <>
+              {partIndex > 0 && <strong>{site.name}</strong>}
+              {part}
+            </>
+          ))}
+        </p>
+      ))
+    }
 
     {
       profileLinks.length > 0 && (

@@ -1,3 +1,16 @@
+## Verification CLI
+
+Do not write a one-off browser script. Drive the site with:
+
+```
+node tools/control-site.mjs doctor --start
+node tools/control-site.mjs goto /
+node tools/control-site.mjs snapshot
+node tools/control-site.mjs screenshot tools/screenshots/proof.png
+```
+
+`help` lists commands. Output is JSON. If a command fails, follow its `hint`.
+
 ## Development
 
 When starting the dev server, use background mode:
